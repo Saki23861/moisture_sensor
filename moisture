@@ -1,0 +1,44 @@
+import machine
+import time
+
+# ADCを行うピンの設定です。
+# GP26(ADC0)を使用します
+adc = machine.ADC(0)
+
+# 16bitの数値1単位が、電圧何ボルトか？を設定します
+# 3.3(V) ÷ 65535(16bit) = 0.00005035477[V]
+unit = 0.00005035477
+
+# 湿度状態の判定値(閾値)です。
+thresh_dry    = 1.23
+thresh_normal = 1.1
+
+# 電圧値を100回読み込みます
+for i in range(100):
+    
+    # ADCの値を読み込みます(16bitの生の数値)
+    voltRaw = adc.read_u16()
+    
+    # 16bitの値から、電圧値に変換します
+    volt = voltRaw * unit
+    
+    #
+    # 判定値に応じて、表示を切り替えます。
+    #
+    if volt >= thresh_dry:
+        print("土は「カラカラ」です。")
+    
+    elif volt >= thresh_normal:
+        print("土は「ふつう」です。")
+        
+    else:
+        print("土は「しっとり」です。")
+        
+    # 電圧値を表示します(:.3fは少数点以下3桁を表示する設定です)
+    print( "電圧:" + "{:.3f}".format(volt))
+    
+    # 見やすさの改行です
+    print("\n")
+    
+    # 1秒待機します
+    time.sleep(1)
